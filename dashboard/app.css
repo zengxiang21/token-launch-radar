@@ -1,4 +1,4 @@
-﻿/* Token Radar: one static page, no framework, no network. A dark instrument panel: the board reads
+/* Token Radar: one static page, no framework, no network. A dark instrument panel: the board reads
    like a table of instruments, the detail like one instrument's card, and the numbers are the only
    thing that glows. */
 
@@ -112,6 +112,13 @@ table.board { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   background: #0c131a; border-bottom: 1px solid var(--line); white-space: nowrap;
 }
 .board th.num, .board td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.board th.sortable { cursor: pointer; user-select: none; }
+.board th.sortable:hover { color: var(--muted); }
+.board th.sorted { color: var(--accent); }
+.board th.sorted::after { content: "▾"; font-size: 9px; margin-left: 4px; vertical-align: 1px; }
+.value-cell { position: relative; overflow: hidden; }
+.value-cell .fill { position: absolute; right: 0; top: 50%; transform: translateY(-50%); height: 18px; border-radius: 3px 0 0 3px; background: linear-gradient(90deg, #c9f45a00, #c9f45a1f); }
+.value-cell .n { position: relative; }
 .board tbody tr { border-bottom: 1px solid #16202a; cursor: pointer; }
 .board tbody tr:last-child { border-bottom: 0; }
 .board tbody tr:hover { background: #131c25; }

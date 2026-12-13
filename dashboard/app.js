@@ -112,6 +112,7 @@ function visible() {
   });
   const key = {
     rank: (a, b) => a.rank - b.rank,
+    value: (a, b) => a.rank - b.rank,
     tvl: (a, b) => b.tvl_usd - a.tvl_usd,
     growth: (a, b) => (b.change_7d ?? -1e9) - (a.change_7d ?? -1e9),
     age: (a, b) => (b.age_days ?? -1) - (a.age_days ?? -1),
@@ -123,6 +124,11 @@ function visible() {
 
 function renderBoard() {
   const list = visible();
+  const maxValue = rows.reduce((m, r) => Math.max(m, r.implied_value_usd), 1);
+  for (const th of document.querySelectorAll('#view-board th[data-sort]')) {
+    th.classList.toggle('sorted', th.dataset.sort === state.sort);
+    th.setAttribute('aria-sort', th.dataset.sort === state.sort ? 'descending' : 'none');
+  }
   const body = $('#rows');
   body.replaceChildren(
     ...list.map((r) => {
@@ -161,7 +167,13 @@ function renderBoard() {
           td.append(m);
           return td;
         })(),
-        el('td', 'num value', usd(r.implied_value_usd)),
+        (() => {
+          const td = el('td', 'num value-cell');
+          const fill = el('i', 'fill');
+          fill.style.width = `${Math.max(4, (r.implied_value_usd / maxValue) * 100)}%`;
+          td.append(fill, el('span', 'n value', usd(r.implied_value_usd)));
+          return td;
+        })(),
       );
       return tr;
     }),
@@ -202,7 +214,8 @@ function readState() {
   $('#chain').value = state.chain;
   $('#watch').checked = state.watch;
   $('#up').checked = state.up;
-  $('#sort').value = state.sort;
+  const sel = $('#sort');
+  if ([...sel.options].some((o) => o.value === state.sort)) sel.value = state.sort;
 }
 
 // ---- the detail view ----
@@ -417,6 +430,15 @@ function wire() {
   on('#watch', 'change');
   on('#up', 'change');
   on('#sort', 'change');
+  for (const th of document.querySelectorAll('#view-board th[data-sort]')) {
+    th.addEventListener('click', () => {
+      state.sort = th.dataset.sort;
+      const sel = $('#sort');
+      if ([...sel.options].some((o) => o.value === state.sort)) sel.value = state.sort;
+      syncHash();
+      renderBoard();
+    });
+  }
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== $('#q')) {
       e.preventDefault();
